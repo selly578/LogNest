@@ -1,5 +1,5 @@
 # LogNest
-
+![alt text](image.png)
 **LogNest** is a lightweight log aggregation and analysis platform built with Django. It provides a centralized solution for collecting, storing, and analyzing application logs through a REST API.
 
 LogNest helps developers monitor application activity, identify errors, and gain insights into application behavior from a centralized dashboard.
