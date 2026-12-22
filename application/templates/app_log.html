@@ -1,0 +1,532 @@
+
+{% extends "base.html" %}
+{% load custom_filters %}
+
+{% block title %}Application Logs | LogNest{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid p-0">
+
+    <!-- Breadcrumb -->
+    <div class="mb-3">
+        <a href="{% url 'application:apps_list' %}" class="text-decoration-none text-muted-custom small">
+            Applications
+        </a>
+        <span class="text-muted-custom mx-2">/</span>
+        <span class="small">{{app.name}}</span>
+    </div>
+
+    <!-- Application Header -->
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+
+        <div class="d-flex align-items-center gap-3">
+            <div class="app-icon">
+                <i class="bi bi-box-seam"></i>
+            </div>
+
+            <div>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <h4 class="fw-bold mb-0">{{app.name}}</h4>
+                    {% comment %} <span class="badge bg-success-subtle text-success">
+                        <i class="bi bi-circle-fill me-1" style="font-size: 7px;"></i>
+                        Active
+                    </span> {% endcomment %}
+                </div>
+
+                <p class="text-muted-custom small mb-0 mt-1">
+                    {{app.description}}
+                </p>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="{% url 'application:apps_list' %}" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>
+                Applications
+            </a>
+
+            <a href="{% url 'application:update_app' app.id %}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-gear me-1"></i>
+                Settings
+            </a>
+        </div>
+
+    </div>
+
+    <!-- Application Information -->
+    <div class="content-card p-3 mb-4">
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <small class="text-muted-custom d-block mb-1">Environment</small>
+                <span class="badge bg-info-subtle text-info">Production</span>
+            </div>
+
+            <div class="col-md-4">
+                <small class="text-muted-custom d-block mb-1">Application ID</small>
+                <span class="small font-monospace">app-{{app.id}}</span>
+            </div>
+
+            <div class="col-md-4">
+                <small class="text-muted-custom d-block mb-1">Created At</small>
+                <span class="small">{{app.date_created}}</span>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Log Statistics -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-xl-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <small class="text-muted-custom">Total Logs</small>
+                    <i class="bi bi-journal-text text-primary"></i>
+                </div>
+                <h3 class="fw-bold mt-2 mb-0">{{app.id|count_logs}}</h3>
+                <small class="text-muted-custom">All recorded logs</small>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <small class="text-muted-custom">Errors</small>
+                    <i class="bi bi-x-circle text-danger"></i>
+                </div>
+                <h3 class="fw-bold text-danger mt-2 mb-0">{{app.id|count_logs:"ERR"}}</h3>
+                <small class="text-muted-custom">Error events</small>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <small class="text-muted-custom">Warnings</small>
+                    <i class="bi bi-exclamation-triangle text-warning"></i>
+                </div>
+                <h3 class="fw-bold text-warning mt-2 mb-0">{{app.id|count_logs:"WARN"}}</h3>
+                <small class="text-muted-custom">Warning events</small>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <small class="text-muted-custom">Info</small>
+                    <i class="bi bi-info-circle text-info"></i>
+                </div>
+                <h3 class="fw-bold text-info mt-2 mb-0">{{app.id|count_logs:"INFO"}}</h3>
+                <small class="text-muted-custom">Informational events</small>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Log Explorer -->
+    <div class="content-card">
+
+        <div class="p-3 border-bottom border-secondary">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div>
+                    <h6 class="fw-bold mb-1">Log Explorer</h6>
+                    <small class="text-muted-custom">
+                        Browse and inspect application logs.
+                    </small>
+                </div>
+
+            </div>
+
+            <!-- Filters -->
+            <div class="row g-2">
+
+                <div class="col-lg-4">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-dark border-secondary text-secondary">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input
+                            type="text"
+                            id="logSearch"
+                            class="form-control bg-dark border-secondary text-light"
+                            placeholder="Search log message..."
+                        >
+                    </div>
+                </div>
+
+                <div class="col-6 col-lg-2">
+                    <select id="levelFilter"
+                        class="form-select form-select-sm bg-dark text-light border-secondary">
+                        <option value="">All Levels</option>
+                        <option value="ERR">Error</option>
+                        <option value="WARN">Warning</option>
+                        <option value="INFO">Info</option>
+                        <option value="SUCCESS">Success</option>
+                        <option value="DEBUG">Debug</option>
+                    </select>
+                </div>
+
+                <div class="col-6 col-lg-2">
+                    <select class="form-select form-select-sm bg-dark text-light border-secondary">
+                        <option>All Time</option>
+                        <option>Last 15 Minutes</option>
+                        <option>Last 1 Hour</option>
+                        <option>Last 24 Hours</option>
+                        <option>Last 7 Days</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-lg-2">
+                    <input type="date"
+                        class="form-control form-control-sm bg-dark text-light border-secondary">
+                </div>
+
+                <div class="col-12 col-lg-2">
+                    <button class="btn btn-sm btn-outline-secondary w-100">
+                        <i class="bi bi-funnel me-1"></i>
+                        More Filters
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Logs Table -->
+        <div class="table-responsive">
+            <table class="table mb-0" id="logsTable">
+
+                <thead>
+                    <tr>
+                        <th class="ps-3">Level</th>
+                        <th>Timestamp</th>
+                        <th>Message</th>
+                        <th>Source</th>
+                        <th class="text-end pe-3">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="logsBody">
+                    {% for log in logs %}
+                    {% include "components/log_detail_modal.html" %}
+                    <tr class="log-row">
+                        <td class="ps-3">
+                            <span class="badge badge-{{ log.level|lower }}"
+                                data-level="{{ log.level }}">
+                                {{ log.get_level_display }}
+                            </span>
+                        </td>
+
+                        <td class="text-muted-custom small text-nowrap">
+                            {{ log.timestamp|date:"Y-m-d H:i:s" }}
+                        </td>
+
+                        <td>
+                            <div class="fw-semibold">
+                                {{ log.message|truncatechars:80 }}
+                            </div>
+                        </td>
+
+                        <td class="small font-monospace">
+                            {{ log.metadata.source|default:"-" }}
+                        </td>
+
+                        <td class="text-end pe-3">
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-outline-secondary log-detail-btn"
+                                data-level="{{ log.level }}"
+                                data-message="{{ log.message }}"
+                                data-source="{{ log.metadata.source|default:'-' }}"
+                                data-traceback="{{ log.clean_exc|default:'' }}"
+                                data-bs-toggle="modal"
+                                data-bs-target="#logDetailModal-{{log.uuid}}">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr id="emptyLogs">
+                        <td colspan="5" class="text-center py-5">
+                            <i class="bi bi-journal-x fs-1 text-muted"></i>
+                            <p class="text-muted-custom mt-2 mb-0">
+                                No logs recorded yet.
+                            </p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="d-flex justify-content-between align-items-center p-3 flex-wrap gap-2">
+            <small class="text-muted-custom" id="paginationInfo">
+                Showing 0 of 0 logs
+            </small>
+
+            <nav>
+                <ul class="pagination pagination-sm mb-0" id="pagination"></ul>
+            </nav>
+        </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+<script>
+    const rows = Array.from(document.querySelectorAll(".log-row"));
+
+    const searchInput = document.getElementById("logSearch");
+    const levelFilter = document.getElementById("levelFilter");
+    const pagination = document.getElementById("pagination");
+    const paginationInfo = document.getElementById("paginationInfo");
+
+    const pageSize = 10;
+    let currentPage = 1;
+
+    const levelColors = {
+        ERR: "danger",
+        WARN: "warning",
+        INFO: "info",
+        DEBUG: "secondary",
+        SUCCESS: "success"
+    };
+
+    function getFilteredRows() {
+        const query = searchInput.value.toLowerCase().trim();
+        const level = levelFilter.value;
+
+        return rows.filter(row => {
+            const matchesSearch = row.textContent
+                .toLowerCase()
+                .includes(query);
+
+            const rowLevel = row.querySelector(".badge").dataset.level;
+
+            const matchesLevel = !level || rowLevel === level;
+
+            return matchesSearch && matchesLevel;
+        });
+    }
+
+    function renderLogs() {
+        const filteredRows = getFilteredRows();
+        const total = filteredRows.length;
+        const totalPages = Math.ceil(total / pageSize);
+
+        currentPage = Math.min(currentPage, Math.max(totalPages, 1));
+
+        rows.forEach(row => row.style.display = "none");
+
+        const start = (currentPage - 1) * pageSize;
+        const end = start + pageSize;
+
+        filteredRows.slice(start, end).forEach(row => {
+            row.style.display = "";
+        });
+
+        paginationInfo.textContent = total
+            ? `Showing ${start + 1}-${Math.min(end, total)} of ${total} logs`
+            : "Showing 0 of 0 logs";
+
+        renderPagination(totalPages);
+    }
+
+    function renderPagination(totalPages) {
+        pagination.innerHTML = "";
+
+        function createPage(label, page, disabled = false, active = false) {
+            const li = document.createElement("li");
+            li.className = `page-item ${disabled ? "disabled" : ""} ${active ? "active" : ""}`;
+
+            const button = document.createElement("button");
+            button.className = "page-link";
+            button.textContent = label;
+            button.disabled = disabled;
+
+            button.addEventListener("click", () => {
+                currentPage = page;
+                renderLogs();
+            });
+
+            li.appendChild(button);
+            pagination.appendChild(li);
+        }
+
+        function createEllipsis() {
+            const li = document.createElement("li");
+            li.className = "page-item disabled";
+
+            const span = document.createElement("span");
+            span.className = "page-link";
+            span.textContent = "...";
+
+            li.appendChild(span);
+            pagination.appendChild(li);
+        }
+
+        if (totalPages === 0) return;
+
+        createPage("Previous", currentPage - 1, currentPage === 1);
+
+        const maxVisible = 5;
+        let start = Math.max(1, currentPage - 2);
+        let end = Math.min(totalPages, start + maxVisible - 1);
+
+        if (end - start < maxVisible - 1) {
+            start = Math.max(1, end - maxVisible + 1);
+        }
+
+        if (start > 1) {
+            createPage(1, 1);
+            if (start > 2) createEllipsis();
+        }
+
+        for (let i = start; i <= end; i++) {
+            createPage(i, i, false, i === currentPage);
+        }
+
+        if (end < totalPages) {
+            if (end < totalPages - 1) createEllipsis();
+            createPage(totalPages, totalPages);
+        }
+
+        createPage("Next", currentPage + 1, currentPage === totalPages);
+    }
+
+    searchInput.addEventListener("input", () => {
+        currentPage = 1;
+        renderLogs();
+    });
+
+    levelFilter.addEventListener("change", () => {
+        currentPage = 1;
+        renderLogs();
+    });
+
+    // Log detail modal
+    document.querySelectorAll(".log-detail-btn").forEach(button => {
+        button.addEventListener("click", () => {
+            const level = button.dataset.level;
+            const badge = document.getElementById("detailLevel");
+
+            badge.className = "badge text-bg-" +
+                (levelColors[level] || "secondary");
+
+            badge.textContent = level;
+
+            document.getElementById("detailTitle").textContent =
+                button.dataset.message;
+
+            document.getElementById("detailMessage").textContent =
+                button.dataset.message;
+
+            document.getElementById("detailSource").textContent =
+                button.dataset.source;
+
+            document.getElementById("detailTraceback").textContent =
+                button.dataset.traceback;
+        });
+    });
+
+    function copyMetadata(id) {
+        const content = document.getElementById(id).textContent;
+        navigator.clipboard.writeText(content);
+    }
+
+    function copyTraceback(id) {
+        const content = document.getElementById(id).textContent;
+        navigator.clipboard.writeText(content);
+    }
+    renderLogs();
+</script>
+
+<style>
+    .app-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(59, 130, 246, .15);
+        color: #3b82f6;
+        border-radius: 10px;
+        font-size: 22px;
+    }
+
+    #logsTable th {
+        font-size: 12px;
+        color: #94a3b8;
+        font-weight: 600;
+        white-space: nowrap;
+        padding: 14px 10px;
+    }
+
+    #logsTable td {
+        font-size: 13px;
+        padding: 14px 10px;
+        vertical-align: middle;
+    }
+
+    #logsTable tbody tr:hover {
+        background: rgba(255, 255, 255, .025);
+    }
+
+        .traceback-box {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 7px;
+            color: #fca5a5;
+            font-size: 12px;
+            line-height: 1.7;
+            padding: 15px;
+            white-space: pre-wrap;
+            overflow-x: auto;
+            margin: 0;
+        }
+
+        .pagination .page-link {
+            background: #1e293b;
+            border-color: #334155;
+            color: #94a3b8;
+        }
+
+        .pagination .active .page-link {
+            background: #3b82f6;
+            border-color: #3b82f6;
+            color: white;
+        }
+
+        .metadata-box {
+        background: #0f172a;
+        border: 1px solid #334155;
+        border-radius: 7px;
+        color: #93c5fd;
+        font-size: 12px;
+        line-height: 1.7;
+        padding: 15px;
+        white-space: pre-wrap;
+        overflow-x: auto;
+        margin: 0;
+    }
+
+    .traceback-box {
+        background: #0f172a;
+        border: 1px solid #334155;
+        border-radius: 7px;
+        color: #fca5a5;
+        font-size: 12px;
+        line-height: 1.7;
+        padding: 15px;
+        white-space: pre-wrap;
+        overflow-x: auto;
+        margin: 0;
+    }
+</style>
+
+{% endblock %}

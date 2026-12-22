@@ -1,0 +1,178 @@
+
+{% extends "base.html" %}
+
+{% block title %}Generate API Token | LogNest{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid p-0">
+
+    <!-- Breadcrumb -->
+    <div class="mb-4">
+        <a href="{% url 'application:apps_list' %}"
+           class="text-muted-custom text-decoration-none small">
+            Applications
+        </a>
+        <span class="text-muted-custom mx-2">/</span>
+        <a href="{% url 'application:apikeys' %}"
+           class="text-muted-custom text-decoration-none small">
+            API Keys
+        </a>
+        <span class="text-muted-custom mx-2">/</span>
+        <span class="small">Generate Token</span>
+    </div>
+
+    <!-- Header -->
+    <div class="mb-4">
+        <h4 class="fw-bold mb-1">Generate API Token</h4>
+        <p class="text-muted-custom mb-0">
+            Create a new authentication token for your application.
+        </p>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-7">
+
+            <div class="content-card p-4">
+
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="app-icon">
+                        <i class="bi bi-key"></i>
+                    </div>
+                    <div>
+                        <div class="fw-semibold">New API Token</div>
+                        <small class="text-muted-custom">
+                            Configure your API key details.
+                        </small>
+                    </div>
+                </div>
+
+                <hr class="border-secondary mb-4">
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger small">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <!-- Token Name -->
+                    <div class="mb-3">
+                        <label for="{{ form.key_name.id_for_label }}"
+                               class="form-label small fw-semibold">
+                            Token Name
+                        </label>
+
+                        {{ form.key_name }}
+
+                        {% if form.key_name.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ form.key_name.errors }}
+                            </div>
+                        {% endif %}
+
+                        <small class="text-muted-custom">
+                            A descriptive name to identify this token.
+                        </small>
+                    </div>
+
+                    <!-- Application -->
+                    <div class="mb-4">
+                        <label for="{{ form.service.id_for_label }}"
+                               class="form-label small fw-semibold">
+                            Application
+                        </label>
+
+                        {{ form.service }}
+
+                        {% if form.service.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ form.service.errors }}
+                            </div>
+                        {% endif %}
+
+                        <small class="text-muted-custom">
+                            Select the application that will use this token.
+                        </small>
+                    </div>
+
+                    <!-- Security Warning -->
+                    <div class="alert alert-warning border-0 small">
+                        <i class="bi bi-exclamation-triangle me-1"></i>
+                        The generated token will only be displayed once.
+                        Make sure to store it securely.
+                    </div>
+
+                    <hr class="border-secondary">
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'application:apikeys' %}"
+                           class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-key me-1"></i>
+                            Generate Token
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+        <!-- Security Information -->
+        <div class="col-lg-5 mt-3 mt-lg-0">
+
+            <div class="content-card p-3">
+                <h6 class="fw-bold mb-3">
+                    <i class="bi bi-shield-lock text-primary me-2"></i>
+                    Token Security
+                </h6>
+
+                <div class="d-flex gap-3 mb-3">
+                    <i class="bi bi-eye-slash text-warning fs-5"></i>
+                    <div>
+                        <div class="small fw-semibold">
+                            One-time visibility
+                        </div>
+                        <small class="text-muted-custom">
+                            Raw tokens cannot be retrieved after creation.
+                        </small>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-3 mb-3">
+                    <i class="bi bi-database-lock text-success fs-5"></i>
+                    <div>
+                        <div class="small fw-semibold">
+                            Hashed storage
+                        </div>
+                        <small class="text-muted-custom">
+                            Only the token hash is stored in the database.
+                        </small>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-3">
+                    <i class="bi bi-arrow-repeat text-info fs-5"></i>
+                    <div>
+                        <div class="small fw-semibold">
+                            Revoke anytime
+                        </div>
+                        <small class="text-muted-custom">
+                            You can revoke compromised or unused tokens.
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

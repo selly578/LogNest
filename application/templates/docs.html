@@ -1,0 +1,423 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+
+<div class="container-fluid py-4 docs-page">
+
+    <!-- Header -->
+    <div class="mb-4">
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="badge bg-primary">Documentation</span>
+            <span class="badge bg-secondary">API v1</span>
+        </div>
+
+        <h2 class="fw-bold mb-2">LogNest API Documentation</h2>
+
+        <p class="text-secondary">
+            Integrate your applications with LogNest to collect,
+            store, and analyze application logs.
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Sidebar -->
+        <div class="col-lg-3">
+            <div class="docs-sidebar p-3">
+                <h6 class="fw-bold mb-3">Getting Started</h6>
+
+                <nav class="nav flex-column gap-1">
+                    <a href="#introduction" class="nav-link active">Introduction</a>
+                    <a href="#authentication" class="nav-link">Authentication</a>
+                    <a href="#ingest" class="nav-link">Ingest Logs</a>
+                    <a href="#query" class="nav-link">Query Logs</a>
+                    <a href="#payload" class="nav-link">Payload Structure</a>
+                    <a href="#python" class="nav-link">Python Example</a>
+                    <a href="#responses" class="nav-link">Response Codes</a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-lg-9">
+
+            <!-- Introduction -->
+            <section id="introduction">
+                <h4 class="docs-section-title">Introduction</h4>
+
+                <p class="text-secondary">
+                    LogNest provides a simple HTTP API that allows
+                    external applications to send and retrieve
+                    application logs.
+                </p>
+
+                <div class="docs-panel p-3">
+                    <div class="docs-label mb-2">Base URL</div>
+
+                    <div class="d-flex align-items-center justify-content-between gap-3">
+                        <code class="docs-inline">http://localhost:8000/api/v1/</code>
+
+                        <button class="btn btn-sm docs-copy"
+                                onclick="copyText('http://localhost:8000/api/v1/', this)">
+                            Copy
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <hr>
+
+            <!-- Authentication -->
+            <section id="authentication">
+                <h4 class="docs-section-title">Authentication</h4>
+
+                <p class="text-secondary">
+                    All API requests require a valid API key.
+                    Include your API key in the Authorization header.
+                </p>
+
+                <div class="docs-panel p-3">
+                    <div class="d-flex justify-content-between align-items-center gap-3">
+                        <code class="docs-inline">Authorization: Bearer YOUR_API_KEY</code>
+
+                        <button class="btn btn-sm docs-copy"
+                                onclick="copyText('Authorization: Bearer YOUR_API_KEY', this)">
+                            Copy
+                        </button>
+                    </div>
+                </div>
+
+                <div class="docs-warning p-3 mt-3">
+                    <i class="bi bi-shield-lock me-2"></i>
+                    Keep your API key private. Do not expose it in
+                    frontend JavaScript or public repositories.
+                </div>
+            </section>
+
+            <hr>
+
+            <!-- Ingest Logs -->
+            <section id="ingest">
+                <h4 class="docs-section-title">Ingest Logs</h4>
+
+                <p class="text-secondary">
+                    Send application logs to LogNest using this endpoint.
+                </p>
+
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="badge bg-success">POST</span>
+                    <code class="docs-inline">/api/v1/logs/ingest/</code>
+                </div>
+
+                <h6 class="fw-semibold mb-2">Request Headers</h6>
+
+                <pre class="docs-code mb-4"><code>Content-Type: application/json
+Authorization: Bearer YOUR_API_KEY</code></pre>
+
+                <h6 class="fw-semibold mb-2">Request Body</h6>
+
+                <pre class="docs-code mb-4"><code>{
+    "name": "Database Connection Error",
+    "level": "ERR",
+    "message": "Failed to establish database connection",
+    "metadata": {
+        "database": "inventory_db",
+        "host": "192.168.1.10"
+    },
+    "exception": "OperationalError: Connection refused"
+}</code></pre>
+
+                <h6 class="fw-semibold mb-2">Example using cURL</h6>
+
+                <pre class="docs-code mb-4"><code>curl -X POST \
+  http://localhost:8000/api/v1/logs/ingest/ \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -d '{
+    "name": "Database Connection Error",
+    "level": "ERR",
+    "message": "Connection refused",
+    "metadata": {
+        "database": "inventory_db"
+    },
+    "exception": "OperationalError"
+  }'</code></pre>
+
+                <h6 class="fw-semibold mb-2">Expected Response</h6>
+
+                <pre class="docs-code"><code>{
+    "success": true,
+    "message": "Log received",
+    "data": {
+        "uuid": "a1b2c3d4",
+        "name": "Database Connection Error"
+    }
+}</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- Query Logs -->
+            <section id="query">
+                <h4 class="docs-section-title">Query Logs</h4>
+
+                <p class="text-secondary">
+                    Retrieve logs that belong to your application.
+                </p>
+
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="badge bg-primary">GET</span>
+                    <code class="docs-inline">/api/v1/logs/query/</code>
+                </div>
+
+                <h6 class="fw-semibold mb-2">Request Headers</h6>
+
+                <pre class="docs-code mb-4"><code>Authorization: Bearer YOUR_API_KEY</code></pre>
+
+                <h6 class="fw-semibold mb-2">Example using cURL</h6>
+
+                <pre class="docs-code mb-4"><code>curl -X GET \
+  http://localhost:8000/api/v1/logs/query/ \
+  -H "Authorization: Bearer YOUR_API_KEY"</code></pre>
+
+                <h6 class="fw-semibold mb-2">Expected Response</h6>
+
+                <pre class="docs-code"><code>{
+    "success": true,
+    "data": [
+        {
+            "uuid": "a1b2c3d4",
+            "name": "Database Connection Error",
+            "level": "ERR",
+            "message": "Connection refused",
+            "metadata": {
+                "database": "inventory_db"
+            },
+            "exception": "OperationalError",
+            "timestamp": "2026-12-22T10:00:00Z"
+        }
+    ]
+}</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- Payload Structure -->
+            <section id="payload">
+                <h4 class="docs-section-title">Payload Structure</h4>
+
+                <p class="text-secondary">
+                    The following fields are used when submitting logs.
+                </p>
+
+                <div class="table-responsive docs-panel">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Field</th>
+                                <th>Type</th>
+                                <th>Required</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td><code>name</code></td>
+                                <td>String</td>
+                                <td><span class="badge bg-danger">Yes</span></td>
+                                <td>Log event name.</td>
+                            </tr>
+
+                            <tr>
+                                <td><code>level</code></td>
+                                <td>String</td>
+                                <td><span class="badge bg-danger">Yes</span></td>
+                                <td>Log severity level.</td>
+                            </tr>
+
+                            <tr>
+                                <td><code>message</code></td>
+                                <td>String</td>
+                                <td><span class="badge bg-secondary">No</span></td>
+                                <td>Log description.</td>
+                            </tr>
+
+                            <tr>
+                                <td><code>metadata</code></td>
+                                <td>Object</td>
+                                <td><span class="badge bg-secondary">No</span></td>
+                                <td>Additional contextual data.</td>
+                            </tr>
+
+                            <tr>
+                                <td><code>exception</code></td>
+                                <td>String</td>
+                                <td><span class="badge bg-secondary">No</span></td>
+                                <td>Exception or traceback information.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h6 class="fw-semibold mt-4 mb-3">Available Log Levels</h6>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge bg-danger">ERR</span>
+                    <span class="badge bg-warning text-dark">WARN</span>
+                    <span class="badge bg-info text-dark">INFO</span>
+                    <span class="badge bg-success">SUCCESS</span>
+                    <span class="badge bg-secondary">DEBUG</span>
+                </div>
+            </section>
+
+            <hr>
+
+            <!-- Python Integration -->
+            <section id="python">
+                <h4 class="docs-section-title">Python Integration</h4>
+
+                <p class="text-secondary">
+                    Integrate LogNest with your Python applications
+                    using the requests library.
+                </p>
+
+                <h6 class="fw-semibold mb-2">Install dependency</h6>
+
+                <pre class="docs-code mb-4"><code>pip install requests</code></pre>
+
+                <h6 class="fw-semibold mb-2">Example</h6>
+
+                <pre class="docs-code"><code>import requests
+
+API_URL = "http://localhost:8000/api/v1/logs/ingest/"
+API_KEY = "YOUR_API_KEY"
+
+headers = {
+    "Authorization": f"Bearer {API_KEY}",
+    "Content-Type": "application/json"
+}
+
+payload = {
+    "name": "User Authentication",
+    "level": "INFO",
+    "message": "User successfully logged in",
+    "metadata": {
+        "user_id": 123,
+        "ip": "192.168.1.20"
+    }
+}
+
+response = requests.post(
+    API_URL,
+    json=payload,
+    headers=headers,
+    timeout=10
+)
+
+print(response.status_code)
+print(response.json())</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- Response Codes -->
+            <section id="responses">
+                <h4 class="docs-section-title">Response Codes</h4>
+
+                <p class="text-secondary">
+                    LogNest uses standard HTTP status codes to indicate
+                    the result of API requests.
+                </p>
+
+                <div class="table-responsive docs-panel">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Status</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td><span class="badge bg-success">200</span></td>
+                                <td>Request successful.</td>
+                            </tr>
+
+                            <tr>
+                                <td><span class="badge bg-success">201</span></td>
+                                <td>Log successfully created.</td>
+                            </tr>
+
+                            <tr>
+                                <td><span class="badge bg-danger">400</span></td>
+                                <td>Invalid request or payload.</td>
+                            </tr>
+
+                            <tr>
+                                <td><span class="badge bg-danger">401</span></td>
+                                <td>Invalid or missing API key.</td>
+                            </tr>
+
+                            <tr>
+                                <td><span class="badge bg-danger">403</span></td>
+                                <td>Access denied.</td>
+                            </tr>
+
+                            <tr>
+                                <td><span class="badge bg-danger">404</span></td>
+                                <td>Resource not found.</td>
+                            </tr>
+
+                            <tr>
+                                <td><span class="badge bg-danger">500</span></td>
+                                <td>Internal server error.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <div class="border-top mt-5 pt-4 text-secondary small"
+                 style="border-color: #29364d !important;">
+                <div class="d-flex justify-content-between flex-wrap gap-2">
+                    <span>LogNest API Documentation</span>
+                    <span>Version 1.0</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+function copyText(text, button) {
+    navigator.clipboard.writeText(text).then(() => {
+        const original = button.innerText;
+
+        button.innerText = "Copied!";
+        button.classList.add("text-success");
+
+        setTimeout(() => {
+            button.innerText = original;
+            button.classList.remove("text-success");
+        }, 1500);
+    });
+}
+
+// Active sidebar navigation
+document.querySelectorAll('.docs-sidebar .nav-link').forEach(link => {
+    link.addEventListener('click', function () {
+        document.querySelectorAll('.docs-sidebar .nav-link')
+            .forEach(item => item.classList.remove('active'));
+
+        this.classList.add('active');
+    });
+});
+</script>
+
+{% endblock %}

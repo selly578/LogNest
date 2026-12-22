@@ -1,0 +1,135 @@
+
+<!-- Add / Edit Application Modal -->
+<div class="modal fade" id="applicationModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark border-secondary">
+
+            <div class="modal-header border-secondary">
+                <div>
+                    <h5 class="modal-title fw-bold" id="modalTitle">
+                        Add Application
+                    </h5>
+                    <small class="text-muted-custom">
+                        Configure your application details.
+                    </small>
+                </div>
+
+                <button type="button"
+                    class="btn-close btn-close-white"
+                    data-bs-dismiss="modal">
+                </button>
+            </div>
+
+            <form method="POST" id="applicationForm">
+                {% csrf_token %}
+
+                <div class="modal-body">
+
+                    <!-- General Errors -->
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger py-2 small">
+                            {% for error in form.non_field_errors %}
+                                <div>
+                                    <i class="bi bi-exclamation-circle me-1"></i>
+                                    {{ error }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <!-- Application Name -->
+                    <div class="mb-3">
+                        <label for="{{ form.name.id_for_label }}"
+                            class="form-label small">
+                            Application Name
+                        </label>
+
+                        {{ form.name }}
+
+                        {% if form.name.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.name.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-3">
+                        <label for="{{ form.description.id_for_label }}"
+                            class="form-label small">
+                            Description
+                        </label>
+
+                        {{ form.description }}
+
+                        {% if form.description.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.description.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Environment -->
+                    <div class="mb-3">
+                        <label for="{{ form.env.id_for_label }}"
+                            class="form-label small">
+                            Environment
+                        </label>
+
+                        {{ form.env }}
+
+                        {% if form.env.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.env.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Application URL -->
+                    <div class="mb-3">
+                        <label for="{{ form.url.id_for_label }}"
+                            class="form-label small">
+                            Application URL
+                        </label>
+
+                        {{ form.url }}
+
+                        {% if form.url.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.url.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <small class="text-muted-custom">
+                            Optional endpoint or base URL of your application.
+                        </small>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer border-secondary">
+                    <button type="button"
+                        class="btn btn-outline-secondary"
+                        data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-1"></i>
+                        Save Application
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>

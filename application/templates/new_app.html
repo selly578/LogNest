@@ -1,0 +1,202 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    {% if update %}Update Application{% else %}Add Application{% endif %} | LogNest
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid p-0">
+
+    <!-- Breadcrumb -->
+    <div class="mb-3">
+        <a href="#" class="text-decoration-none text-muted-custom small">
+            Applications
+        </a>
+        <span class="text-muted-custom mx-2">/</span>
+        <span class="small">
+            {% if update %}Update Application{% else %}Add Application{% endif %}
+        </span>
+    </div>
+
+    <!-- Header -->
+    <div class="mb-4">
+        <h4 class="fw-bold mb-1">
+            {% if update %}Edit Application{% else %}Add Application{% endif %}
+        </h4>
+        <p class="text-muted-custom mb-0">
+            {% if update %}
+                Update your application information.
+            {% else %}
+                Register a new application to start collecting logs.
+            {% endif %}
+        </p>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 col-xl-7">
+
+            <div class="content-card p-4">
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger small">
+                            {% for error in form.non_field_errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-1">General Information</h6>
+                        <small class="text-muted-custom">
+                            Basic information about your application.
+                        </small>
+                    </div>
+
+                    <!-- Name -->
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">
+                            Application Name
+                        </label>
+
+                        {{ form.name }}
+
+                        {% for error in form.name.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">
+                            Description
+                        </label>
+
+                        {{ form.description }}
+
+                        {% for error in form.description.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Environment -->
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">
+                            Environment
+                        </label>
+
+                        {{ form.env }}
+
+                        {% for error in form.env.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- URL -->
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold">
+                            Application URL
+                        </label>
+
+                        {{ form.url }}
+
+                        {% for error in form.url.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                        <small class="text-muted-custom">
+                            Base URL or endpoint of your application.
+                        </small>
+                    </div>
+
+                    <hr class="border-secondary">
+
+                    <!-- Actions -->
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a href="#" class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-1"></i>
+                            {% if editing %}
+                                Update Application
+                            {% else %}
+                                Save Application
+                            {% endif %}
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        <!-- Information Sidebar -->
+        <div class="col-lg-4 col-xl-5 mt-3 mt-lg-0">
+
+            <div class="content-card p-3 mb-3">
+                <h6 class="fw-bold mb-3">
+                    <i class="bi bi-info-circle text-primary me-2"></i>
+                    About Applications
+                </h6>
+
+                <p class="text-muted-custom small mb-0">
+                    Each application represents a service or system
+                    that sends its logs to LogNest.
+                </p>
+            </div>
+
+            <div class="content-card p-3">
+                <h6 class="fw-bold mb-3">
+                    <i class="bi bi-layers text-primary me-2"></i>
+                    Environments
+                </h6>
+
+                <div class="mb-3">
+                    <span class="badge bg-info-subtle text-info mb-1">
+                        Development
+                    </span>
+                    <p class="text-muted-custom small mb-0">
+                        Local development and testing.
+                    </p>
+                </div>
+
+                <div class="mb-3">
+                    <span class="badge bg-warning-subtle text-warning mb-1">
+                        Staging
+                    </span>
+                    <p class="text-muted-custom small mb-0">
+                        Pre-production environment.
+                    </p>
+                </div>
+
+                <div>
+                    <span class="badge bg-success-subtle text-success mb-1">
+                        Production
+                    </span>
+                    <p class="text-muted-custom small mb-0">
+                        Live application environment.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

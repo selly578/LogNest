@@ -1,0 +1,190 @@
+
+{% extends "base.html" %}
+
+{% block title %}Token Created | LogNest{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid p-0">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+
+            <div class="content-card p-4 p-md-5 text-center">
+
+                <div class="success-icon mb-3">
+                    <i class="bi bi-check-lg"></i>
+                </div>
+
+                <h4 class="fw-bold mb-2">
+                    API Token Created!
+                </h4>
+
+                <p class="text-muted-custom mb-4">
+                    Your API token has been successfully generated.
+                </p>
+
+                <div class="text-start mb-4">
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <label class="small fw-semibold">
+                            Your API Token
+                        </label>
+
+                        <span class="badge bg-success-subtle text-success">
+                            Newly Generated
+                        </span>
+                    </div>
+
+                    <div class="input-group">
+                        <input
+                            type="password"
+                            id="apiToken"
+                            class="form-control bg-dark text-light border-secondary font-monospace"
+                            value="{{ raw_key }}"
+                            readonly
+                        >
+
+                        <button
+                            class="btn btn-outline-secondary"
+                            type="button"
+                            onclick="toggleToken()"
+                            title="Show token"
+                        >
+                            <i class="bi bi-eye" id="toggleIcon"></i>
+                        </button>
+
+                        <button
+                            class="btn btn-primary"
+                            type="button"
+                            onclick="copyToken()"
+                        >
+                            <i class="bi bi-copy me-1"></i>
+                            Copy
+                        </button>
+                    </div>
+
+                    <small class="text-muted-custom mt-2 d-block">
+                        Copy this token and store it in a secure location.
+                    </small>
+
+                </div>
+
+                <div class="alert alert-warning text-start border-0 mb-4">
+                    <div class="d-flex gap-2">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <div>
+                            <strong class="small">Important security notice</strong>
+                            <p class="small mb-0 mt-1">
+                                This token will not be displayed again.
+                                If you lose it, you must generate a new token.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-start bg-dark rounded p-3 mb-4">
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <small class="text-muted-custom d-block">
+                                Application
+                            </small>
+                            <span class="small fw-semibold">
+                                {{api.service.name}}
+                            </span>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <small class="text-muted-custom d-block">
+                                {{api.key_name}}
+                            </small>
+                            <span class="small fw-semibold">
+                                {{api.service.get_env_display}}
+                            </span>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <small class="text-muted-custom d-block">
+                                Created At
+                            </small>
+                            <span class="small fw-semibold">
+                                December 19, 2026
+                            </span>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <small class="text-muted-custom d-block">
+                                Status
+                            </small>
+                            <span class="badge bg-success-subtle text-success">
+                                Active
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-center gap-2 flex-wrap">
+                    <a href="{% url 'application:apikeys' %}" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-1"></i>
+                        Done
+                    </a>
+
+                    <a href="{% url 'application:apps_list' %}" class="btn btn-outline-secondary">
+                        Back to Applications
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function toggleToken() {
+        const token = document.getElementById("apiToken");
+        const icon = document.getElementById("toggleIcon");
+
+        if (token.type === "password") {
+            token.type = "text";
+            icon.classList.replace("bi-eye", "bi-eye-slash");
+        } else {
+            token.type = "password";
+            icon.classList.replace("bi-eye-slash", "bi-eye");
+        }
+    }
+
+    async function copyToken() {
+        const token = document.getElementById("apiToken").value;
+
+        try {
+            await navigator.clipboard.writeText(token);
+
+            const button = document.querySelector(".input-group .btn-primary");
+            button.innerHTML = '<i class="bi bi-check-lg me-1"></i> Copied';
+
+            setTimeout(() => {
+                button.innerHTML = '<i class="bi bi-copy me-1"></i> Copy';
+            }, 2000);
+        } catch (error) {
+            alert("Unable to copy token. Please copy it manually.");
+        }
+    }
+</script>
+
+<style>
+    .success-icon {
+        width: 65px;
+        height: 65px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: rgba(34, 197, 94, .15);
+        color: #22c55e;
+        font-size: 32px;
+    }
+</style>
+
+{% endblock %}

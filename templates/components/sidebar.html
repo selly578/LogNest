@@ -1,0 +1,43 @@
+<aside class="sidebar">
+    <div class="brand">
+        <i class="bi bi-activity text-primary"></i>
+        LogNest<span class="text-primary">.</span>
+    </div>
+
+    <div class="sidebar-label">WORKSPACE</div>
+
+    <nav class="nav flex-column gap-1">
+        <a href="{% url 'application:index' %}"
+           class="nav-link {% if request.resolver_match.namespace == 'application' and request.resolver_match.url_name == 'index' %}active{% endif %}">
+            <i class="bi bi-grid"></i> Overview
+        </a>
+
+        <a href="{% url 'application:apps_list' %}"
+           class="nav-link {% if request.resolver_match.url_name == 'apps_list' %}active{% endif %}">
+            <i class="bi bi-box"></i> Applications
+        </a>
+
+        <a href="{% url 'application:analyzer' %}"
+           class="nav-link {% if request.resolver_match.url_name == 'analyzer' %}active{% endif %}">
+            <i class="bi bi-cpu"></i> Analyzer
+        </a>
+    </nav>
+
+    <div class="sidebar-label mt-4">SETTINGS</div>
+
+    <nav class="nav flex-column gap-1">
+        <a href="{% url 'application:apikeys' %}"
+           class="nav-link {% if request.resolver_match.url_name == 'apikeys' %}active{% endif %}">
+            <i class="bi bi-key"></i> API Keys
+        </a>
+    </nav>
+
+    <div class="sidebar-label mt-4">DOCUMENTATION</div>
+
+    <nav class="nav flex-column gap-1">
+        <a href="{% url 'api:docs' %}"
+           class="nav-link {% if request.resolver_match.namespace == 'api' and request.resolver_match.url_name == 'docs' %}active{% endif %}">
+            <i class="bi bi-book"></i> Docs
+        </a>
+    </nav>
+</aside>

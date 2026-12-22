@@ -1,0 +1,373 @@
+{% extends "base.html" %}
+{% load custom_filters %}
+
+{% block title %}Applications | LogNest{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid p-0">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h4 class="fw-bold mb-1">Applications</h4>
+            <p class="text-muted-custom mb-0">
+                Manage your registered applications and monitor their logs.
+            </p>
+        </div>
+
+        <a href="{% url 'application:new_app' %}"
+            class="btn btn-primary"
+        >
+            <i class="bi bi-plus-lg me-1"></i>
+            Add Application
+        </a>
+    </div>
+
+    <!-- Summary -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted-custom small">Total Applications</span>
+                    <i class="bi bi-grid text-primary"></i>
+                </div>
+                <h3 class="fw-bold mt-2 mb-0">{{apps.count}}</h3>
+                <small class="text-muted-custom">Registered applications</small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted-custom small">Active Applications</span>
+                    <i class="bi bi-check-circle text-success"></i>
+                </div>
+                <h3 class="fw-bold mt-2 mb-0">06</h3>
+                <small class="text-muted-custom">Currently active</small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted-custom small">Inactive Applications</span>
+                    <i class="bi bi-pause-circle text-warning"></i>
+                </div>
+                <h3 class="fw-bold mt-2 mb-0">02</h3>
+                <small class="text-muted-custom">Currently inactive</small>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Application Table -->
+    <div class="content-card">
+
+        <div class="p-3 border-bottom border-secondary d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h6 class="fw-bold mb-1">Application List</h6>
+                <small class="text-muted-custom">Manage all your applications.</small>
+            </div>
+
+            <div class="d-flex gap-2">
+                <div class="input-group input-group-sm" style="width: 230px;">
+                    <span class="input-group-text bg-transparent text-secondary border-secondary">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input
+                        type="text"
+                        id="searchApplication"
+                        class="form-control bg-transparent text-light border-secondary"
+                        placeholder="Search application..."
+                    >
+                </div>
+
+                <select class="form-select form-select-sm bg-dark text-light border-secondary"
+                        style="width: 125px;"
+                        id="statusFilter">
+                    <option value="">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table mb-0" id="applicationTable">
+                <thead>
+                    <tr>
+                        <th class="ps-3">Application</th>
+                        <th>Environment</th>
+                        {% comment %} <th>Status</th> {% endcomment %}
+                        <th>Total Logs</th>
+                        <th>Created At</th>
+                        <th class="text-end pe-3">Actions</th>
+                    </tr>
+                </thead>
+                    <tbody>
+                        {% for app in apps %}
+                            <tr>
+                                <td class="ps-3">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="app-icon bg-primary-subtle text-primary">
+                                            <i class="bi bi-box-seam"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-semibold">{{ app.name }}</div>
+                                            <small class="text-muted-custom">
+                                                {{ app.description }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="badge env-{{ app.env|lower }}">
+                                        {{ app.get_env_display }}
+                                    </span>
+                                </td>
+
+                                <td>{{ app.id|count_logs }}</td>
+
+                                <td class="text-muted-custom small">
+                                    {{ app.date_created }}
+                                </td>
+
+                                <td class="text-end pe-3">
+                                    <div class="d-flex justify-content-end gap-1">
+                                        <a href="{% url 'application:app_log' app.id %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-terminal"></i>
+                                        </a>
+
+                                        <a href="{% url 'application:update_app' app.id %}"
+                                        class="btn btn-sm btn-outline-secondary">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+
+                                        <button class="btn btn-sm btn-outline-danger"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#deleteModal-{{ app.id }}">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+
+                                {% include "components/delete_modal.html" %}
+                            </tr>
+
+                        {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-5 text-muted-custom">
+                                    <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                                    No applications found.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+            </table>
+        </div>
+
+
+        <!-- Pagination -->
+        <div class="d-flex justify-content-between align-items-center p-3 flex-wrap gap-2">
+
+            <small class="text-muted-custom">
+                Showing
+                {{ page_obj.start_index }}–{{ page_obj.end_index }}
+                of {{ page_obj.paginator.count }} applications
+            </small>
+
+            <nav aria-label="Application pagination">
+                <ul class="pagination pagination-sm mb-0">
+
+                    <!-- Previous -->
+                    <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+                        {% if page_obj.has_previous %}
+                            <a class="page-link"
+                            href="?p={{ page_obj.previous_page_number }}">
+                                <i class="bi bi-chevron-left"></i>
+                            </a>
+                        {% else %}
+                            <span class="page-link">
+                                <i class="bi bi-chevron-left"></i>
+                            </span>
+                        {% endif %}
+                    </li>
+
+                    <!-- Page Numbers -->
+                    {% for num in page_range %}
+
+                        {% if num == ellipsis %}
+                            <li class="page-item disabled">
+                                <span class="page-link">{{ ellipsis }}</span>
+                            </li>
+
+                        {% else %}
+                            <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                                <a class="page-link" href="?p={{ num }}">
+                                    {{ num }}
+                                </a>
+                            </li>
+                        {% endif %}
+
+                    {% endfor %}
+
+                    <!-- Next -->
+                    <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+                        {% if page_obj.has_next %}
+                            <a class="page-link"
+                            href="?p={{ page_obj.next_page_number }}">
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        {% else %}
+                            <span class="page-link">
+                                <i class="bi bi-chevron-right"></i>
+                            </span>
+                        {% endif %}
+                    </li>
+
+                </ul>
+            </nav>
+
+        </div>
+
+
+    </div>
+
+</div>
+
+
+
+<script>
+    let selectedApplication = null;
+
+    function resetForm() {
+        document.getElementById("applicationForm").reset();
+        document.getElementById("modalTitle").textContent = "Add Application";
+    }
+
+    function editApplication(name, description, environment) {
+        document.getElementById("modalTitle").textContent = "Edit Application";
+        document.getElementById("appName").value = name;
+        document.getElementById("appDescription").value = description;
+        document.getElementById("appEnvironment").value = environment;
+    }
+
+    function saveApplication() {
+        const form = document.getElementById("applicationForm");
+
+        if (!form.reportValidity()) return;
+
+        // Backend integration will be added later.
+        console.log("Application saved");
+    }
+
+    function deleteApplication(name) {
+        selectedApplication = name;
+        document.getElementById("deleteAppName").textContent = name;
+    }
+
+    function confirmDelete() {
+        // Backend integration will be added later.
+        console.log("Delete:", selectedApplication);
+    }
+
+    // Search applications
+    document.getElementById("searchApplication").addEventListener("input", function () {
+        const query = this.value.toLowerCase();
+
+        document.querySelectorAll("#applicationTable tbody tr").forEach(row => {
+            row.style.display = row.textContent.toLowerCase().includes(query)
+                ? ""
+                : "none";
+        });
+    });
+
+    // Filter by status
+    document.getElementById("statusFilter").addEventListener("change", function () {
+        const status = this.value.toLowerCase();
+
+        document.querySelectorAll("#applicationTable tbody tr").forEach(row => {
+            const isActive = row.querySelector(".status-dot.active") !== null;
+
+            row.style.display =
+                !status ||
+                (status === "active" && isActive) ||
+                (status === "inactive" && !isActive)
+                    ? ""
+                    : "none";
+        });
+    });
+</script>
+
+<style>
+    .app-icon {
+        width: 38px;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        font-size: 17px;
+        flex-shrink: 0;
+    }
+
+    .status-dot {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        margin-right: 5px;
+    }
+
+    .status-dot.active {
+        background: #22c55e;
+    }
+
+    .status-dot.inactive {
+        background: #f59e0b;
+    }
+
+    #applicationTable th {
+        font-size: 12px;
+        color: #94a3b8;
+        font-weight: 600;
+        white-space: nowrap;
+        padding: 14px 10px;
+    }
+
+    #applicationTable td {
+        font-size: 13px;
+        padding: 14px 10px;
+    }
+
+    #applicationTable tbody tr:hover {
+        background: rgba(255, 255, 255, .025);
+    }
+
+    .pagination .page-link {
+        background: #1e293b;
+        border-color: #334155;
+        color: #94a3b8;
+    }
+
+    .pagination .active .page-link {
+        background: #3b82f6;
+        border-color: #3b82f6;
+        color: white;
+    }
+
+    .modal-content {
+        color: #e2e8f0;
+    }
+
+    .modal .form-control:focus,
+    .modal .form-select:focus {
+        border-color: #3b82f6;
+        box-shadow: none;
+    }
+</style>
+
+{% endblock %}

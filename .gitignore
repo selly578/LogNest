@@ -1,0 +1,5 @@
+venv/
+*sqlite3
+request.py
+test_validators.py
+__pycache__/
